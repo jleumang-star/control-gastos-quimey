@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Control Finanzas - Club de Pádel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #00c853;
+      --primary-dark: #009624;
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --danger: #d32f2f;
+      --border-radius: 12px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Resumen */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card span.label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card span.value {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .card--ingreso span.value {
+      color: var(--primary-dark);
+    }
+
+    .card--gasto span.value {
+      color: var(--danger);
+    }
+
+    /* Filtros */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filters .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filters label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .filters select,
+    .filters input[type="search"] {
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      font-size: 0.85rem;
+      min-width: 120px;
+    }
+
+    .filters button {
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .filters button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    /* Formulario */
+    .form-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .form-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      width: 100%;
+    }
+
+    .field textarea {
+      min-height: 32px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Tabla */
+    .table-card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 10px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 780px;
+    }
+
+    thead {
+      background: #fafafa;
+    }
+
+    th,
+    td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fcfcfc;
+    }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .tag--ingreso {
+      background: rgba(0, 200, 83, 0.1);
+      color: var(--primary-dark);
+    }
+
+    .tag--gasto {
+      background: rgba(211, 47, 47, 0.08);
+      color: var(--danger);
+    }
+
+    .amount--negative {
+      color: var(--danger);
+    }
+
+    .amount--positive {
+      color: var(--primary-dark);
+    }
+
+    .small-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 1.2rem;
+      }
+      .app {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Control de Finanzas - Club de Pádel</h1>
+    <p>Registra ingresos y gastos del club. Datos guardados en este dispositivo (localStorage).</p>
+  </header>
+
+  <!-- Resumen -->
+  <section class="summary">
+    <div class="card card--ingreso">
+      <span class="label">Ingresos (filtro actual)</span>
+      <span class="value" id="summaryIngresos">$0</span>
+      <span class="small-text" id="summaryIngresosCount">0 movimientos</span>
+    </div>
+    <div class="card card--gasto">
+      <span class="label">Gastos (filtro actual)</span>
+      <span class="value" id="summaryGastos">$0</span>
+      <span class="small-text" id="summaryGastosCount">0 movimientos</span>
+    </div>
+    <div class="card">
+      <span class="label">Balance (filtro actual)</span>
+      <span class="value" id="summaryBalance">$0</span>
+      <span class="small-text" id="summaryPeriodoLabel">Periodo: Todo</span>
+    </div>
+  </section>
+
+  <!-- Filtros -->
+  <section class="filters">
+    <div class="group">
+      <label for="filterTipo">Tipo:</label>
+      <select id="filterTipo">
+        <option value="all">Todos</option>
+        <option value="Ingreso">Ingresos</option>
+        <option value="Gasto">Gastos</option>
+      </select>
+    </div>
+
+    <div class="group">
+      <label>Periodo:</label>
+      <button data-period="all" class="active">Todo</button>
+      <button data-period="day">Hoy</button>
+      <button data-period="week">Esta semana</button>
+      <button data-period="month">Este mes</button>
+    </div>
+
+    <div class="group" style="flex:1 1 160px; justify-content:flex-end;">
+      <input type="search" id="filterSearch" placeholder="Buscar por categoría, detalle, medio..." style="width:100%; max-width:260px;" />
+    </div>
+  </section>
+
+  <!-- Formulario -->
+  <section class="form-card">
+    <div class="form-title">Registrar movimiento</div>
+    <form id="movForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" required />
+        </div>
+        <div class="field">
+          <label for="tipo">Tipo</label>
+          <select id="tipo" required>
+            <option value="Ingreso">Ingreso</option>
+            <option value="Gasto">Gasto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="categoria">Categoría principal</label>
+          <input type="text" id="categoria" placeholder="Torneo, Arriendos, Equipamiento..." required />
+        </div>
+        <div class="field">
+          <label for="subcategoria">Subcategoría / Detalle</label>
+          <input type="text" id="subcategoria" placeholder="Arriendo 2 canchas, Pelotas, Mercado Pago..." />
+        </div>
+        <div class="field">
+          <label for="monto">Monto (CLP)</label>
+          <input type="number" id="monto" step="100" min="0" required />
+        </div>
+        <div class="field">
+          <label for="medio">Medio de pago</label>
+          <input type="text" id="medio" placeholder="Transferencia, Efectivo, Tarjeta..." />
+        </div>
+        <div class="field">
+          <label for="responsable">Responsable (opcional)</label>
+          <input type="text" id="responsable" placeholder="Juan, Cristóbal, etc." />
+        </div>
+        <div class="field">
+          <label for="obs">Observaciones</label>
+          <textarea id="obs" placeholder="Torneo americano lunes, premios, etc."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Agregar movimiento</button>
+        <div class="group">
+          <button type="button" class="btn-secondary" id="btnExport">Exportar datos</button>
+          <button type="button" class="btn-secondary" id="btnImport">Importar datos</button>
+          <button type="button" class="btn-danger" id="btnClear">Borrar todo</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Tabla -->
+  <section class="table-card">
+    <div class="small-text" style="margin-bottom:6px;">
+      Listado de movimientos (ordenados del más reciente al más antiguo).
+    </div>
+    <table>
+      <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Categoría</th>
+        <th>Detalle</th>
+        <th>Monto</th>
+        <th>Medio</th>
+        <th>Responsable</th>
+        <th>Observaciones</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody id="movTableBody">
+      <!-- filas dinámicas -->
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+  const STORAGE_KEY = "club_padel_movimientos_v1";
+
+  let movimientos = [];
+  let currentPeriod = "all";
+
+  const els = {
+    summaryIngresos: document.getElementById("summaryIngresos"),
+    summaryGastos: document.getElementById("summaryGastos"),
+    summaryBalance: document.getElementById("summaryBalance"),
+    summaryIngresosCount: document.getElementById("summaryIngresosCount"),
+    summaryGastosCount: document.getElementById("summaryGastosCount"),
+    summaryPeriodoLabel: document.getElementById("summaryPeriodoLabel"),
+    filterTipo: document.getElementById("filterTipo"),
+    filterButtons: document.querySelectorAll(".filters button[data-period]"),
+    filterSearch: document.getElementById("filterSearch"),
+    movTableBody: document.getElementById("movTableBody"),
+    movForm: document.getElementById("movForm"),
+    fecha: document.getElementById("fecha"),
+    tipo: document.getElementById("tipo"),
+    categoria: document.getElementById("categoria"),
+    subcategoria: document.getElementById("subcategoria"),
+    monto: document.getElementById("monto"),
+    medio: document.getElementById("medio"),
+    responsable: document.getElementById("responsable"),
+    obs: document.getElementById("obs"),
+    btnExport: document.getElementById("btnExport"),
+    btnImport: document.getElementById("btnImport"),
+    btnClear: document.getElementById("btnClear"),
+  };
+
+  function formatCLP(value) {
+    if (isNaN(value)) return "$0";
+    return "$" + value.toLocaleString("es-CL");
+  }
+
+  // ✅ CREA fecha local desde "YYYY-MM-DD" para que no se corra un día
+  function parseFechaLocal(str) {
+    const [year, month, day] = str.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  function loadFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      movimientos = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      console.error("Error cargando datos", e);
+      movimientos = [];
+    }
+  }
+
+  function saveToStorage() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(movimientos));
+  }
+
+  function getPeriodBounds(period) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (period === "day") {
+      const start = today;
+      const end = new Date(today);
+      end.setDate(end.getDate() + 1);
+      return { start, end, label: "Hoy" };
+    }
+
+    if (period === "week") {
+      const day = today.getDay(); // 0-domingo...6-sábado
+      const diffToMonday = (day + 6) % 7;
+      const start = new Date(today);
+      start.setDate(start.getDate() - diffToMonday);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      return { start, end, label: "Esta semana" };
+    }
+
+    if (period === "month") {
+      const start = new Date(today.getFullYear(), today.getMonth(), 1);
+      const end = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+      const label = `Mes actual (${today.toLocaleString("es-CL", {
+        month: "long",
+      })})`;
+      return { start, end, label };
+    }
+
+    return { start: null, end: null, label: "Todo" };
+  }
+
+  function filterMovimientos() {
+    const tipo = els.filterTipo.value;
+    const search = els.filterSearch.value.toLowerCase().trim();
+    const { start, end, label } = getPeriodBounds(currentPeriod);
+    els.summaryPeriodoLabel.textContent = `Periodo: ${label}`;
+
+    return movimientos.filter((mov) => {
+      const movDate = parseFechaLocal(mov.fecha);
+      if (start && movDate < start) return false;
+      if (end && movDate >= end) return false;
+
+      if (tipo !== "all" && mov.tipo !== tipo) return false;
+
+      if (search) {
+        const hay =
+          (mov.categoria || "").toLowerCase().includes(search) ||
+          (mov.subcategoria || "").toLowerCase().includes(search) ||
+          (mov.medio || "").toLowerCase().includes(search) ||
+          (mov.obs || "").toLowerCase().includes(search);
+        if (!hay) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function render() {
+    const data = filterMovimientos().sort((a, b) =>
+      a.fecha < b.fecha ? 1 : -1
+    );
+
+    let ingresos = 0;
+    let gastos = 0;
+    let ingresosCount = 0;
+    let gastosCount = 0;
+
+    els.movTableBody.innerHTML = "";
+
+    data.forEach((mov) => {
+      const tr = document.createElement("tr");
+
+      const fecha = parseFechaLocal(mov.fecha);
+      const fechaStr = fecha.toLocaleDateString("es-CL");
+
+      const montoNumber = Number(mov.monto) || 0;
+
+      if (mov.tipo === "Ingreso") {
+        ingresos += montoNumber;
+        ingresosCount++;
+      } else {
+        gastos += montoNumber;
+        gastosCount++;
+      }
+
+      tr.innerHTML = `
+        <td>${fechaStr}</td>
+        <td><span class="tag ${
+          mov.tipo === "Ingreso" ? "tag--ingreso" : "tag--gasto"
+        }">${mov.tipo}</span></td>
+        <td>${mov.categoria || ""}</td>
+        <td>${mov.subcategoria || ""}</td>
+        <td class="${
+          mov.tipo === "Ingreso" ? "amount--positive" : "amount--negative"
+        }">${formatCLP(montoNumber)}</td>
+        <td>${mov.medio || ""}</td>
+        <td>${mov.responsable || ""}</td>
+        <td>${mov.obs || ""}</td>
+        <td><button class="btn-secondary" data-delete="${
+          mov.id
+        }">✕</button></td>
+      `;
+
+      els.movTableBody.appendChild(tr);
+    });
+
+    const balance = ingresos - gastos;
+
+    els.summaryIngresos.textContent = formatCLP(ingresos);
+    els.summaryGastos.textContent = formatCLP(gastos);
+    els.summaryBalance.textContent = formatCLP(balance);
+    els.summaryIngresosCount.textContent = `${ingresosCount} movimiento${
+      ingresosCount !== 1 ? "s" : ""
+    }`;
+    els.summaryGastosCount.textContent = `${gastosCount} movimiento${
+      gastosCount !== 1 ? "s" : ""
+    }`;
+  }
+
+  function handleAddMovimiento(event) {
+    event.preventDefault();
+    const fecha = els.fecha.value;
+    const tipo = els.tipo.value;
+    const categoria = els.categoria.value.trim();
+    const subcategoria = els.subcategoria.value.trim();
+    const monto = Number(els.monto.value);
+    const medio = els.medio.value.trim();
+    const responsable = els.responsable.value.trim();
+    const obs = els.obs.value.trim();
+
+    if (!fecha || !tipo || !categoria || isNaN(monto)) {
+      alert("Completa al menos fecha, tipo, categoría y monto.");
+      return;
+    }
+
+    const mov = {
+      id: Date.now().toString(),
+      fecha,
+      tipo,
+      categoria,
+      subcategoria,
+      monto,
+      medio,
+      responsable,
+      obs,
+    };
+
+    movimientos.push(mov);
+    saveToStorage();
+    render();
+
+    els.movForm.reset();
+    setDefaultDate();
+    els.tipo.value = "Ingreso";
+  }
+
+  function setDefaultDate() {
+    const today = new Date();
+    const iso = today.toISOString().slice(0, 10);
+    els.fecha.value = iso;
+  }
+
+  function handleFilterButtonClick(e) {
+    const btn = e.target.closest("button[data-period]");
+    if (!btn) return;
+    currentPeriod = btn.dataset.period;
+    els.filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+    render();
+  }
+
+  function handleTableClick(e) {
+    const btn = e.target.closest("button[data-delete]");
+    if (!btn) return;
+    const id = btn.dataset.delete;
+    if (confirm("¿Eliminar este movimiento?")) {
+      movimientos = movimientos.filter((m) => m.id !== id);
+      saveToStorage();
+      render();
+    }
+  }
+
+  function handleExport() {
+    const dataStr =
+      "data:text/json;charset=utf-8," +
+      encodeURIComponent(JSON.stringify(movimientos, null, 2));
+    const a = document.createElement("a");
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", "movimientos_club_padel.json");
+    a.click();
+  }
+
+  function handleImport() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/json";
+    input.onchange = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error("Formato inválido");
+          if (
+            !confirm(
+              "Esto reemplazará todos los movimientos actuales por los del archivo. ¿Continuar?"
+            )
+          ) {
+            return;
+          }
+          movimientos = imported;
+          saveToStorage();
+          render();
+        } catch (err) {
+          alert("Error al importar archivo. Revisa que sea un JSON válido.");
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
+  function handleClear() {
+    if (
+      confirm(
+        "¿Seguro que quieres borrar TODOS los movimientos guardados en este dispositivo?"
+      )
+    ) {
+      movimientos = [];
+      saveToStorage();
+      render();
+    }
+  }
+
+  function init() {
+    loadFromStorage();
+    setDefaultDate();
+    render();
+
+    els.movForm.addEventListener("submit", handleAddMovimiento);
+    document
+      .querySelector(".filters")
+      .addEventListener("click", handleFilterButtonClick);
+    els.filterTipo.addEventListener("change", render);
+    els.filterSearch.addEventListener("input", () => {
+      render();
+    });
+    els.movTableBody.addEventListener("click", handleTableClick);
+    els.btnExport.addEventListener("click", handleExport);
+    els.btnImport.addEventListener("click", handleImport);
+    els.btnClear.addEventListener("click", handleClear);
+  }
+
+  init();
+</script>
+</body>
+</html>
